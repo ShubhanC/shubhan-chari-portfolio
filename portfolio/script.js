@@ -100,6 +100,66 @@ let currentProject = null;
 let isHandlingPopState = false;
 let pendingAction = null;
 
+// Retroactive video preloading cache (populated once after unlocking to Home)
+const VIDEO_PRELOAD_ORDER = ['google_maps', 'photos', 'pinterest', 'github'];
+const preloadedVideoUrls = new Map();
+let videoPreloadStarted = false;
+let postersPreloaded = false;
+
+function shouldSkipBackgroundPreload() {
+  const conn = navigator.connection;
+  if (!conn) return false;
+  return Boolean(conn.saveData) || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g';
+}
+
+function preloadPosters() {
+  if (postersPreloaded) return;
+  postersPreloaded = true;
+  Object.values(VIDEO_POSTERS).forEach(src => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  });
+}
+
+async function waitUntilNotInVideo() {
+  while (currentState === STATES.VIDEO) {
+    await new Promise(resolve => setTimeout(resolve, 400));
+  }
+}
+
+async function preloadVideosInBackground() {
+  if (videoPreloadStarted || shouldSkipBackgroundPreload()) return;
+  videoPreloadStarted = true;
+  preloadPosters();
+
+  for (const appId of VIDEO_PRELOAD_ORDER) {
+    if (preloadedVideoUrls.has(appId)) continue;
+    await waitUntilNotInVideo();
+    const src = VIDEO_SOURCES[appId];
+    if (!src) continue;
+    try {
+      const response = await fetch(src, { cache: 'force-cache' });
+      if (!response.ok) continue;
+      const blob = await response.blob();
+      // Reuse the in-memory object URL so videos play instantly with zero buffering pause.
+      preloadedVideoUrls.set(appId, URL.createObjectURL(blob));
+    } catch {
+      // Ignore transient network failures; openVideo falls back to the source URL.
+    }
+  }
+}
+
+function scheduleVideoPreload() {
+  if (videoPreloadStarted) return;
+  const run = () => { void preloadVideosInBackground(); };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(run, { timeout: 1500 });
+  } else {
+    setTimeout(run, 300);
+  }
+}
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;',
@@ -336,6 +396,7 @@ function restoreHashView(hash) {
     disposeActiveVideo(screenContent);
     currentProject = null;
     renderHomeScreen();
+    scheduleVideoPreload();
     return finish(STATES.HOME);
   }
   if (raw === 'contacts') {
@@ -460,6 +521,10 @@ async function navigateTo(state, data = {}, { updateHistory = true, queueIfAnima
       await fadeTransition(screenContent, 0, 1, 200);
     }
     screenContent.inert = false;
+
+    if (state === STATES.HOME) {
+      scheduleVideoPreload();
+    }
 
     const focusTarget = state === STATES.HOME
       ? '.home-screen'
@@ -721,13 +786,13 @@ function openVideo(appId) {
   const screenContent = getScreenContent();
   if (!screenContent || !appId) return;
 
-  const source = VIDEO_SOURCES[appId];
-  if (source) {
+  const fallbackSource = VIDEO_SOURCES[appId];
+  if (fallbackSource) {
+    const source = preloadedVideoUrls.get(appId) || fallbackSource;
     const poster = VIDEO_POSTERS[appId];
     const posterAttr = poster ? ` poster="${escapeHtml(poster)}"` : '';
     screenContent.innerHTML = `
       <div class="view video-view">
-        <div class="video-loading" id="video-loading" role="status" aria-live="polite">Loading video…</div>
         <video id="app-video" src="${escapeHtml(source)}"${posterAttr} playsinline preload="auto"></video>
         <button type="button" class="video-return-btn" id="video-return-btn" hidden>Return home</button>
         <button type="button" class="video-error" id="video-error" hidden>Unable to play this video. Return home.</button>
@@ -735,27 +800,21 @@ function openVideo(appId) {
     `;
 
     const video = document.getElementById('app-video');
-    const loading = document.getElementById('video-loading');
     const returnBtn = document.getElementById('video-return-btn');
     const errorMessage = document.getElementById('video-error');
     const returnHome = () => navigateTo(STATES.HOME);
-    const hideLoading = () => { loading.hidden = true; };
 
     video.addEventListener('click', returnHome);
     video.addEventListener('ended', returnHome);
-    video.addEventListener('canplay', hideLoading, { once: true });
-    video.addEventListener('playing', hideLoading, { once: true });
     returnBtn.addEventListener('click', returnHome);
     errorMessage.addEventListener('click', returnHome);
     video.addEventListener('error', () => {
-      hideLoading();
       video.hidden = true;
       returnBtn.hidden = true;
       errorMessage.hidden = false;
     });
     video.play().catch(() => {
       // Keep native controls and an explicit return button when autoplay is blocked.
-      hideLoading();
       video.removeEventListener('click', returnHome);
       video.controls = true;
       returnBtn.hidden = false;
@@ -859,11 +918,11 @@ function renderContacts() {
   html += '<div class="ios-card">';
   html += '<div class="ios-row"><span class="ios-row-main">';
   html += '<span class="ios-row-label">school</span>';
-  html += '<span class="ios-row-value">University of Illinois Urbana-Champaign</span>';
+  html += '<span class="ios-row-value ios-row-value-wrap">University of Illinois Urbana-Champaign</span>';
   html += '</span></div>';
   html += '<div class="ios-row"><span class="ios-row-main">';
   html += '<span class="ios-row-label">role</span>';
-  html += '<span class="ios-row-value">ML / Java Intern, Kencor Health</span>';
+  html += '<span class="ios-row-value ios-row-value-wrap">Machine Learning Engineer Intern, Kencor Health</span>';
   html += '</span></div>';
   html += '</div>';
 
@@ -923,7 +982,7 @@ function renderNotes() {
   html += '<h2 class="notes-section-label">Currently</h2>';
   html += '<ul class="notes-checklist">';
   html += '<li><span class="notes-bullet" aria-hidden="true"></span><span>B.S. Stats &amp; CS at UIUC<span class="notes-sub">Minors in Data Science &amp; Informatics</span></span></li>';
-  html += '<li><span class="notes-bullet" aria-hidden="true"></span><span>ML / Java Engineering Intern<span class="notes-sub">Kencor Health</span></span></li>';
+  html += '<li><span class="notes-bullet" aria-hidden="true"></span><span>Machine Learning Engineer Intern<span class="notes-sub">Kencor Health</span></span></li>';
   html += '<li><span class="notes-bullet" aria-hidden="true"></span><span>Marketing<span class="notes-sub">ACM at UIUC</span></span></li>';
   html += '</ul>';
   html += '</div>';
