@@ -49,6 +49,14 @@ test('projects without status omit the status badge and initial load has no 404 
   const musicheadImg = page.locator('.folder-item[data-project-id="musichead"] img');
   await expect(musicheadImg).toBeVisible();
   await expect.poll(() => musicheadImg.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: /Personal Projects.*return home/ }).click();
+  await page.getByRole('button', { name: 'Research', exact: true }).click();
+  await page.getByRole('button', { name: /Weight-Space Programming/ }).click();
+  await expect(page.getByRole('heading', { name: 'Weight-Space Programming & Reading' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Research' }).click();
+  await page.getByRole('button', { name: /Research.*return home/ }).click();
+  await page.getByRole('button', { name: 'Learning', exact: true }).click();
+  await expect(page.getByRole('button', { name: /ML Study Notes \(learn-ml\)/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -67,7 +75,7 @@ test('home starts at an inactive focus target and Tab outlines only the grid ico
   await expect(personal).toHaveCSS('outline-style', 'none');
   await expect(personal.locator('.app-icon')).toHaveCSS('outline-style', 'solid');
 
-  for (const name of ['Open Source', 'Research', 'Coursework', 'Maps']) {
+  for (const name of ['Open Source', 'Research', 'Learning', 'Maps']) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
   }

@@ -19,14 +19,14 @@ const FOLDER_NAMES = {
   personal: 'Personal',
   'open-source': 'Open Source',
   research: 'Research',
-  coursework: 'Coursework'
+  coursework: 'Learning'
 };
 
 const FOLDER_TITLES = {
   personal: 'Personal Projects',
   'open-source': 'Open Source',
   research: 'Research',
-  coursework: 'Coursework/Learning'
+  coursework: 'Learning'
 };
 
 const DEFAULT_PROFILE = {

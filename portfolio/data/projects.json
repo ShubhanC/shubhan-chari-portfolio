@@ -146,6 +146,30 @@
       "category": "Software Engineering",
       "folder": "personal",
       "description": "Gathers, organizes, and summarizes information from Discord chat logs into concise summary pages."
+    },
+    {
+      "id": "weight-space-programming",
+      "title": "Weight-Space Programming & Reading",
+      "category": "ML/AI",
+      "folder": "research",
+      "description": "Independent ML research replicating and extending weight-space programming on MinAtar Breakout policies (600→32→32→6 tanh) and CLIP ViT-B/32. Built reproducible evaluators, a safe numeric edit compiler, independent 100M-step PPO training, paired Gaussian/swap fault injection, and permutation/compensated sign-flip invariance tests (zero logit drift across 10,240 sign flips). Achieved 6/6 exact repairs on synthesized policies and >99.6% recovery on completed shuffled/sign-flipped PPO noise faults (exact swaps 2/3 shuffled, 3/3 sign-flipped); CLIP ingredient-detection edits showed no accuracy gain over the 63.6% top-1 baseline. Next: crossed Qwen3-1.7B/4B Weight-Space Reading experiment (41 frozen interventions, 64 probes ready).",
+      "tags": ["PyTorch", "PPO", "Model Editing", "Interpretability", "CLIP", "Evaluation"],
+      "type": "external",
+      "url": "",
+      "github": "https://github.com/ShubhanC/learn-ml/tree/main/weight-space-programming",
+      "status": "in-progress"
+    },
+    {
+      "id": "learn-ml-notes",
+      "title": "ML Study Notes (learn-ml)",
+      "category": "ML/AI",
+      "folder": "coursework",
+      "description": "Ongoing collection of machine learning study notes and hands-on implementations covering neural networks (PyTorch CNN on CIFAR-10), computer vision (YOLOv5/v8 object detection), and deeper math and evaluation experiments.",
+      "tags": ["PyTorch", "Computer Vision", "YOLO", "Neural Networks", "Jupyter"],
+      "type": "external",
+      "url": "",
+      "github": "https://github.com/ShubhanC/learn-ml",
+      "status": "in-progress"
     }
   ]
 }
