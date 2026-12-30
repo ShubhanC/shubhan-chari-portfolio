@@ -27,7 +27,7 @@
   --home-bar-bottom: 8px;
 
   /* Typography */
-  --font-ui: 'Inter', sans-serif;
+  --font-ui: 'InterVariable', 'Inter', system-ui, sans-serif;
   --font-notes: 'Cause', cursive;
 
   /* UI offset */
@@ -53,59 +53,57 @@
   --app-icon-size: calc(60px * var(--phone-scale));
   --app-icon-radius: calc(14px * var(--phone-scale));
   --app-icon-gap: calc(6px * var(--phone-scale));
-  --app-label-size: calc(11px * var(--phone-scale));
+  --app-label-size: max(9px, calc(11px * var(--phone-scale)));
 
   /* Home screen grid */
   --home-grid-row: calc(90px * var(--phone-scale));
   --home-grid-gap: calc(16px * var(--phone-scale)) calc(8px * var(--phone-scale));
-  --home-grid-padding: calc(90px * var(--phone-scale)) calc(20px * var(--phone-scale)) calc(20px * var(--phone-scale));
-
-  /* Dock */
   --dock-height: calc(90px * var(--phone-scale));
   --dock-radius: calc(24px * var(--phone-scale));
   --dock-bottom: calc(16px * var(--phone-scale));
   --dock-side: calc(16px * var(--phone-scale));
-  --dock-padding: calc(0 * var(--phone-scale)) calc(16px * var(--phone-scale));
+  --dock-padding: 0 calc(16px * var(--phone-scale));
   --dock-item-size: calc(50px * var(--phone-scale));
   --dock-item-radius: calc(12px * var(--phone-scale));
   --dock-item-font: calc(24px * var(--phone-scale));
+  --home-grid-padding: calc(90px * var(--phone-scale)) calc(20px * var(--phone-scale)) calc(var(--dock-height) + var(--dock-bottom) + 20px * var(--phone-scale));
 
   /* Text sizing */
   --lock-time-size: calc(72px * var(--phone-scale));
-  --lock-date-size: calc(18px * var(--phone-scale));
-  --lock-name-size: calc(20px * var(--phone-scale));
-  --lock-tagline-size: calc(14px * var(--phone-scale));
+  --lock-date-size: max(13px, calc(18px * var(--phone-scale)));
+  --lock-name-size: max(15px, calc(20px * var(--phone-scale)));
+  --lock-tagline-size: max(11px, calc(14px * var(--phone-scale)));
   --lock-tagline-width: calc(280px * var(--phone-scale));
   --unlock-hint-bottom: calc(40px * var(--phone-scale));
-  --unlock-hint-size: calc(14px * var(--phone-scale));
+  --unlock-hint-size: max(11px, calc(14px * var(--phone-scale)));
 
   /* Detail view */
   --detail-header-padding: calc(60px * var(--phone-scale)) calc(20px * var(--phone-scale)) calc(10px * var(--phone-scale));
   --detail-icon-size: calc(40px * var(--phone-scale));
-  --detail-title-size: calc(24px * var(--phone-scale));
-  --detail-desc-size: calc(15px * var(--phone-scale));
+  --detail-title-size: max(17px, calc(24px * var(--phone-scale)));
+  --detail-desc-size: max(12px, calc(15px * var(--phone-scale)));
   --tag-padding: calc(6px * var(--phone-scale)) calc(12px * var(--phone-scale));
   --tag-radius: calc(8px * var(--phone-scale));
-  --tag-size: calc(12px * var(--phone-scale));
+  --tag-size: max(10px, calc(12px * var(--phone-scale)));
   --action-btn-padding: calc(14px * var(--phone-scale)) calc(20px * var(--phone-scale));
   --action-btn-radius: calc(12px * var(--phone-scale));
-  --action-btn-size: calc(15px * var(--phone-scale));
-  --back-btn-size: calc(36px * var(--phone-scale));
+  --action-btn-size: max(12px, calc(15px * var(--phone-scale)));
+  --back-btn-size: max(32px, calc(36px * var(--phone-scale)));
   --placeholder-icon-size: calc(48px * var(--phone-scale));
 
   /* Popup */
   --popup-radius: calc(20px * var(--phone-scale));
   --popup-padding: calc(20px * var(--phone-scale)) calc(20px * var(--phone-scale)) calc(10px * var(--phone-scale));
-  --popup-font-size: calc(28px * var(--phone-scale));
+  --popup-font-size: max(18px, calc(24px * var(--phone-scale)));
   --folder-item-gap: calc(12px * var(--phone-scale));
   --folder-item-padding: calc(12px * var(--phone-scale));
   --folder-item-radius: calc(12px * var(--phone-scale));
   --folder-item-margin: calc(8px * var(--phone-scale));
   --folder-item-icon-size: calc(44px * var(--phone-scale));
   --folder-item-icon-radius: calc(10px * var(--phone-scale));
-  --folder-item-icon-font: calc(16px * var(--phone-scale));
-  --folder-item-title-size: calc(15px * var(--phone-scale));
-  --folder-item-category-size: calc(12px * var(--phone-scale));
+  --folder-item-icon-font: max(13px, calc(16px * var(--phone-scale)));
+  --folder-item-title-size: max(12px, calc(15px * var(--phone-scale)));
+  --folder-item-category-size: max(10px, calc(12px * var(--phone-scale)));
   --folder-scroll-padding: calc(10px * var(--phone-scale));
   --popup-max-width: calc(340px * var(--phone-scale));
   --popup-width: 85%;
@@ -151,6 +149,18 @@ button:focus-visible,
 .home-screen:focus,
 .home-grid .app-icon-wrapper:focus {
   outline: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Main layout */
@@ -227,7 +237,6 @@ button:focus-visible,
   border-radius: var(--actual-screen-radius);
   overflow: hidden;
   z-index: 50;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 #screen-content {
@@ -244,9 +253,8 @@ button:focus-visible,
   width: var(--actual-island-width);
   height: var(--actual-island-height);
   background: #000000;
-  border-radius: 20px; /* Keep this fixed for now, or make it scale too */
+  border-radius: calc(20px * var(--phone-scale));
   z-index: 200;
-  transition: all 0.3s ease;
 }
 
 /* Home bar */
@@ -258,9 +266,22 @@ button:focus-visible,
   width: var(--actual-home-bar-width);
   height: var(--actual-home-bar-height);
   background: rgba(255, 255, 255, 0.8);
-  border-radius: 2.5px; /* Keep this fixed or scale it */
+  border-radius: 999px;
   z-index: 200;
   cursor: pointer;
+  touch-action: none;
+}
+
+/* Expanded transparent hit target so the thin pill is easy to tap/click */
+.home-bar::before {
+  content: "";
+  position: absolute;
+  inset: -14px -16px;
+}
+
+.home-bar:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 
 /* Lock Screen */
@@ -281,7 +302,7 @@ button:focus-visible,
 .wallpaper {
   position: absolute;
   inset: 0;
-  background: url('assets/images/wallpaper-jasper.jpg') center/cover no-repeat;
+  background: url('assets/images/wallpaper-jasper.webp') center/cover no-repeat;
   filter: brightness(0.8);
   background-position: right 40% bottom 40%;
   z-index: 1;
@@ -344,7 +365,7 @@ button:focus-visible,
   position: relative;
   width: 100%;
   height: 100%;
-  background: url('assets/images/wallpaper-jasper.jpg') center/cover no-repeat;
+  background: url('assets/images/wallpaper-jasper.webp') center/cover no-repeat;
   filter: brightness(1.0);
   display: flex;
   flex-direction: column;
@@ -394,25 +415,30 @@ button:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px; /* Keep icon font size fixed or scale it? */
+  font-size: calc(20px * var(--phone-scale));
   font-weight: 600;
   color: white;
   position: relative;
   overflow: hidden;
   box-shadow: 0 calc(4px * var(--phone-scale)) calc(12px * var(--phone-scale)) rgba(0, 0, 0, 0.3);
   background: #ffffff;
-  transition: all 0.3s ease;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.app-icon-utility {
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* Utility app icon scaling adjustments */
-.app-icon-wrapper[data-app="pinterest"] .app-icon,
-.app-icon-wrapper[data-app="github"] .app-icon {
-  background-size: 85% !important;
+.app-icon-wrapper[data-app="pinterest"] .app-icon-utility,
+.app-icon-wrapper[data-app="github"] .app-icon-utility {
+  background-size: 85%;
 }
 
-.app-icon-wrapper[data-app="canva"] .app-icon {
-  background-size: 117% !important;
-  background-position: center;
+.app-icon-wrapper[data-app="canva"] .app-icon-utility {
+  background-size: 117%;
 }
 
 /* Folder icons - translucent glass with mini preview boxes */
@@ -443,7 +469,7 @@ button:focus-visible,
   color: white;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   text-align: center;
-  max-width: 70px;
+  max-width: 100%;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -516,27 +542,17 @@ button:focus-visible,
 .folder-popup {
   position: absolute;
   inset: 0;
-  z-index: 140;
+  z-index: 200;
   background: rgba(0, 0, 0, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.folder-popup.active {
-  opacity: 1;
-  pointer-events: auto;
-  z-index: 200;
-  transform: scale(1);
 }
 
 .popup-backdrop {
   position: absolute;
   inset: 0;
-  background: url('assets/images/wallpaper-jasper.jpg') center/cover no-repeat;
+  background: url('assets/images/wallpaper-jasper.webp') center/cover no-repeat;
   filter: blur(30px) brightness(0.7);
   background-position: right 40% bottom 40%;
   transform: scale(1.1);
@@ -553,16 +569,14 @@ button:focus-visible,
   display: flex;
   flex-direction: column;
   box-shadow: 0 calc(20px * var(--phone-scale)) calc(60px * var(--phone-scale)) rgba(0, 0, 0, 0.3);
-  transform: scale(0.9);
-  transition: transform 0.3s ease;
   overflow: hidden;
 }
 
-.folder-popup.active .popup-content {
-  transform: scale(1);
-}
-
 .popup-header {
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--phone-scale));
+  width: 100%;
   text-align: left;
   cursor: pointer;
   padding: var(--popup-padding);
@@ -570,6 +584,32 @@ button:focus-visible,
   font-weight: 700;
   color: #1a1a1a;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  transition: background 0.2s ease;
+}
+
+.popup-header:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.folder-back-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(28px * var(--phone-scale));
+  height: calc(28px * var(--phone-scale));
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: max(13px, calc(16px * var(--phone-scale)));
+  flex-shrink: 0;
+}
+
+.folder-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .folder-scroll {
@@ -616,7 +656,15 @@ button:focus-visible,
   font-size: var(--folder-item-icon-font);
   font-weight: 600;
   color: white;
+  overflow: hidden;
   flex-shrink: 0;
+}
+
+.folder-item-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .folder-item-info {
@@ -646,23 +694,21 @@ button:focus-visible,
   background: rgba(0, 0, 0, 0.95);
   display: flex;
   flex-direction: column;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
   overflow-y: auto;
-}
-
-.project-detail.active {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .detail-header {
   padding: var(--detail-header-padding);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(12px * var(--phone-scale));
   flex-shrink: 0;
+}
+
+.detail-header-title {
+  color: white;
+  font-weight: 600;
+  font-size: max(13px, calc(16px * var(--phone-scale)));
 }
 
 .back-button {
@@ -670,30 +716,37 @@ button:focus-visible,
   height: var(--back-btn-size);
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
   color: white;
-  font-size: 18px; /* Consider making this scale too */
+  font-size: max(15px, calc(18px * var(--phone-scale)));
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: background 0.2s ease;
 }
 
 .back-button:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.24);
 }
 
 .detail-icon {
   width: var(--detail-icon-size);
   height: var(--detail-icon-size);
-  border-radius: 10px; /* Consider scaling */
+  border-radius: calc(10px * var(--phone-scale));
   display: flex;
   align-items: center;
   justify-content: center;
   background: #ffffff;
+  color: white;
+  font-weight: 600;
   overflow: hidden;
   flex-shrink: 0;
+}
+
+.detail-icon-light {
+  background: #ffffff;
 }
 
 .detail-icon-img {
@@ -704,7 +757,7 @@ button:focus-visible,
 }
 
 .status-indicator {
-  font-size: 12px; /* Consider scaling */
+  font-size: max(10px, var(--status-indicator-size));
   padding: var(--status-indicator-padding);
   border-radius: var(--status-indicator-radius);
   font-weight: 500;
@@ -722,9 +775,20 @@ button:focus-visible,
 }
 
 .detail-content {
-  padding: 20px; /* Consider scaling */
+  padding: calc(20px * var(--phone-scale));
+  padding-bottom: calc(36px * var(--phone-scale));
   flex: 1;
   color: rgba(255, 255, 255, 0.9);
+}
+
+.notes-body {
+  font-family: var(--font-notes);
+  font-size: max(14px, calc(18px * var(--phone-scale)));
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
 }
 
 .detail-title {
@@ -792,7 +856,7 @@ button:focus-visible,
   color: white;
 }
 
-/* Contacts buttons - stacked full-width links */
+/* Contacts buttons - stacked full-width links (all >= 5.5:1 contrast with white text) */
 .contact-buttons {
   display: flex;
   flex-direction: column;
@@ -805,6 +869,22 @@ button:focus-visible,
   color: white;
 }
 
+.contact-btn-email {
+  background: #b91c1c;
+}
+
+.contact-btn-github {
+  background: #24292e;
+}
+
+.contact-btn-linkedin {
+  background: #0a66c2;
+}
+
+.contact-btn-resume {
+  background: #047857;
+}
+
 /* Video View */
 .video-view {
   position: absolute;
@@ -814,14 +894,6 @@ button:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.video-view.active {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .video-view video {
@@ -829,6 +901,34 @@ button:focus-visible,
   height: 100%;
   object-fit: contain;
   cursor: pointer;
+}
+
+.video-loading {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: max(12px, calc(14px * var(--phone-scale)));
+  pointer-events: none;
+}
+
+.video-loading[hidden] {
+  display: none;
+}
+
+.video-return-btn {
+  position: absolute;
+  top: calc(70px * var(--phone-scale));
+  right: calc(16px * var(--phone-scale));
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: white;
+  font-size: max(11px, calc(12px * var(--phone-scale)));
+  cursor: pointer;
+}
+
+.video-return-btn[hidden] {
+  display: none;
 }
 
 .video-placeholder-view,
@@ -882,4 +982,17 @@ button:focus-visible,
   border-radius: 8px;
   background: #333;
   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unlock-hint {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

@@ -5,3 +5,10 @@ ML/
 Basic/Parkinsons/
 Basic/Fake News Detector/
 portfolio/assets/videos/*.mov
+portfolio/index.html.bak
+portfolio/old-site-backup/
+archive/
+docs/
+tests/
+node_modules/
+test-results/

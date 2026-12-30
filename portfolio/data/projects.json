@@ -17,8 +17,7 @@
       "type": "iframe",
       "url": "https://sc-brain-tumor.streamlit.app/",
       "github": "https://github.com/ShubhanC/brain-tumor-classifier",
-      "status": "complete",
-      "icon": "icons/brain-tumor.svg"
+      "status": "complete"
     },
     {
       "id": "fake-news-detector",
@@ -30,8 +29,7 @@
       "type": "external",
       "url": "https://fake-news-detector-sc.vercel.app/",
       "github": "https://github.com/ShubhanC/Fake-News-Detector",
-      "status": "complete",
-      "icon": "icons/fake-news.svg"
+      "status": "complete"
     },
     {
       "id": "parkinsons-detection",
@@ -43,8 +41,7 @@
       "type": "external",
       "url": "",
       "github": "https://github.com/ShubhanC/portfolio-ds-ml/tree/main/Basic/Parkinsons",
-      "status": "complete",
-      "icon": "icons/parkinsons.svg"
+      "status": "complete"
     },
     {
       "id": "uiuc-study-spots",
@@ -56,8 +53,7 @@
       "type": "external",
       "url": "https://uiuc-study-spots.vercel.app/",
       "github": "https://github.com/ShubhanC/uiuc-study-spots",
-      "status": "complete",
-      "icon": "icons/uiuc-study-spots.svg"
+      "status": "complete"
     },
     {
       "id": "cooking-chatbot",
@@ -69,8 +65,7 @@
       "type": "external",
       "url": "https://cookingchatbot.vercel.app/",
       "github": "https://github.com/groversomanshi/Cooking-Chatbot",
-      "status": "complete",
-      "icon": "icons/cooking-chatbot.svg"
+      "status": "complete"
     },
     {
       "id": "musichead",
@@ -95,8 +90,7 @@
       "type": "external",
       "url": "",
       "github": "https://github.com/ShubhanC/freellmapi",
-      "status": "complete",
-      "icon": "icons/freellmapi.svg"
+      "status": "complete"
     },
     {
       "id": "mfprl",
@@ -108,8 +102,7 @@
       "type": "external",
       "url": "https://mfp.hk.illinois.edu/",
       "github": "",
-      "status": "complete",
-      "icon": "icons/mfprl.svg"
+      "status": "complete"
     },
     {
       "id": "fertility-decline",
@@ -121,8 +114,7 @@
       "type": "external",
       "url": "",
       "github": "https://github.com/ShubhanC/income-vs-birthrate-is312",
-      "status": "complete",
-      "icon": "icons/fertility-decline.svg"
+      "status": "complete"
     },
     {
       "id": "datathon-2026",
@@ -134,8 +126,7 @@
       "type": "external",
       "url": "",
       "github": "https://github.com/ShubhanC/Datathon-2026-SNACs",
-      "status": "complete",
-      "icon": "icons/datathon-2026.svg"
+      "status": "complete"
     },
     {
       "id": "datathon-2025",
@@ -147,15 +138,14 @@
       "type": "external",
       "url": "",
       "github": "https://github.com/ShubhanC/datathon-2025-ISBS",
-      "status": "complete",
-      "icon": "icons/datathon-2025.svg"
+      "status": "complete"
     },
     {
       "id": "discord-wiki",
       "title": "Discord Wiki",
       "category": "Software Engineering",
       "folder": "personal",
-      "description": "Gathers, organizes, and summarizes information from Discord chat logs into consice summary pages. "
+      "description": "Gathers, organizes, and summarizes information from Discord chat logs into concise summary pages."
     }
   ]
 }

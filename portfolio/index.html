@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Interactive phone-based portfolio of Shubhan Chari — Statistics and Computer Science at UIUC." />
+  <meta property="og:title" content="Shubhan Chari — Portfolio" />
+  <meta property="og:description" content="Explore ML/AI, data science, software engineering, and research projects inside an interactive phone portfolio." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-size='28' font-weight='700' fill='%23d0f0c0'%3ESC%3C/text%3E%3C/svg%3E" />
   <title>Shubhan Chari — Portfolio</title>
   <link rel="preconnect" href="https://rsms.me/" crossorigin />
-  <link rel="preload" href="https://rsms.me/inter/inter.css" as="style" />
   <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cause:wght@100..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -33,21 +35,41 @@
   </div>
 
   <script type="module">
-    import { squircleObserver } from "https://esm.sh/corner-smoothing";
+    import { getSvgPath } from "https://esm.sh/figma-squircle@0.3.0?target=es2022";
 
     const el = (id) => document.getElementById(id);
-    const phoneFrame = el("bezel-overlay");
-    if (phoneFrame) squircleObserver(phoneFrame, { cornerRadius: 49 });
-    const innerShadow = el("inner-shadow");
-    if (innerShadow) squircleObserver(innerShadow, { cornerRadius: 49 });
-    const phoneScreen = el("phone-screen");
-    if (phoneScreen) squircleObserver(phoneScreen, { cornerRadius: 40 });
-    const sheetBg = el("sheet-bg");
-    if (sheetBg) squircleObserver(sheetBg, { cornerRadius: 40 });
-    const dynamicIsland = el("dynamic-island");
-    if (dynamicIsland) squircleObserver(dynamicIsland, { cornerRadius: 13 });
-    const homeBar = el("home-bar");
-    if (homeBar) squircleObserver(homeBar, { cornerRadius: 2.5 });
+    const targets = [
+      [el("bezel-overlay"), 49],
+      [el("inner-shadow"), 49],
+      [el("phone-screen"), 40],
+      [el("sheet-bg"), 40],
+      [el("dynamic-island"), 18]
+    ].filter(([node]) => Boolean(node));
+
+    const getScale = () => {
+      const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--phone-scale"));
+      return Number.isFinite(value) && value > 0 ? value : 0.8;
+    };
+
+    const applySquircle = (node, baseRadius, scale) => {
+      const width = node.clientWidth;
+      const height = node.clientHeight;
+      if (!width || !height) return;
+      const cornerRadius = Math.max(4, Math.round(baseRadius * scale));
+      node.style.clipPath = `path('${getSvgPath({ width, height, cornerRadius, cornerSmoothing: 1, preserveSmoothing: true })}')`;
+    };
+
+    window.updatePhoneSquircles = (scale = getScale()) => {
+      for (const [node, baseRadius] of targets) {
+        applySquircle(node, baseRadius, scale);
+      }
+    };
+
+    const observer = new ResizeObserver(() => window.updatePhoneSquircles());
+    for (const [node] of targets) {
+      observer.observe(node);
+    }
+    window.updatePhoneSquircles();
   </script>
 
   <script src="script.js"></script>

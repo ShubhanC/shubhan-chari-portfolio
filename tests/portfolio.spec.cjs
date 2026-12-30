@@ -16,6 +16,40 @@ test('keyboard users can unlock and open a project', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Brain Tumor Classifier/ })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Brain Tumor Classifier' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Personal Projects' }).click();
+  await expect(page.getByRole('button', { name: /Personal Projects.*return home/ })).toBeFocused();
+});
+
+test('browser back button steps back through views and Escape returns to folder', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Unlock portfolio' }).click();
+  await expect(page.locator('.home-screen')).toBeFocused();
+  await page.getByRole('button', { name: 'Personal', exact: true }).click();
+  await page.getByRole('button', { name: /Brain Tumor Classifier/ }).click();
+  await expect(page.getByRole('heading', { name: 'Brain Tumor Classifier' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /Personal Projects.*return home/ })).toBeVisible();
+
+  await page.goBack();
+  await expect(page.locator('.home-screen')).toBeVisible();
+});
+
+test('projects without status omit the status badge and initial load has no 404 errors', async ({ page }) => {
+  const errors = [];
+  page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+  await page.goto('/');
+  await expect(page.locator('.lock-time')).toHaveText(/^([01]\d|2[0-3]):[0-5]\d$/);
+  await page.getByRole('button', { name: 'Unlock portfolio' }).click();
+  await page.getByRole('button', { name: 'Personal', exact: true }).click();
+  await page.getByRole('button', { name: /Discord Wiki/ }).click();
+  await expect(page.getByRole('heading', { name: 'Discord Wiki' })).toBeVisible();
+  await expect(page.locator('.status-indicator')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to Personal Projects' }).click();
+  const musicheadImg = page.locator('.folder-item[data-project-id="musichead"] img');
+  await expect(musicheadImg).toBeVisible();
+  await expect.poll(() => musicheadImg.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
 });
 
 test('home starts at an inactive focus target and Tab outlines only the grid icons', async ({ page }) => {
