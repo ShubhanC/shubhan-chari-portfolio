@@ -62,22 +62,25 @@ const VIDEO_POSTERS = {
   github: 'assets/video-posters/github.webp'
 };
 
-let notesFontLoaded = false;
+const CONTACT_SVGS = {
+  avatar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4.2" fill="currentColor"/><path d="M4.2 20c0-3.9 3.5-6.6 7.8-6.6s7.8 2.7 7.8 6.6" fill="currentColor"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+  github: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.51c.48.09.65-.2.65-.46v-1.76c-2.65.58-3.21-1.12-3.21-1.12-.43-1.1-1.06-1.4-1.06-1.4-.87-.6.07-.58.07-.58.96.07 1.46.98 1.46.98.85 1.46 2.24 1.04 2.78.8.09-.62.34-1.04.61-1.28-2.12-.24-4.34-1.06-4.34-4.7 0-1.04.37-1.89.98-2.55-.1-.24-.42-1.21.1-2.52 0 0 .8-.26 2.61.97a9.06 9.06 0 0 1 4.76 0c1.82-1.23 2.61-.97 2.61-.97.52 1.31.2 2.28.1 2.52.61.66.98 1.51.98 2.55 0 3.65-2.23 4.46-4.35 4.7.35.3.65.88.65 1.77v2.62c0 .26.17.55.66.46A9.5 9.5 0 0 0 12 2.5Z"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 8.5a1.56 1.56 0 1 1 0-3.12 1.56 1.56 0 0 1 0 3.12ZM5.6 10h2.68v8.4H5.6V10Zm4.34 0h2.57v1.15h.04c.36-.68 1.23-1.4 2.54-1.4 2.71 0 3.21 1.78 3.21 4.1v4.55h-2.67v-4.03c0-.96-.02-2.2-1.34-2.2-1.35 0-1.55 1.05-1.55 2.13v4.1H9.94V10Z"/></svg>',
+  resume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8.5L14 3.5Z"/><path d="M14 3.5v5h5"/><path d="M9 13h6M9 16.5h4"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10.5" height="10.5" rx="2"/><path d="M5.5 15V6.5a2 2 0 0 1 2-2H16"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+};
 
-function loadNotesFont() {
-  if (notesFontLoaded) return;
-  notesFontLoaded = true;
-  const preconnect1 = document.createElement('link');
-  preconnect1.rel = 'preconnect';
-  preconnect1.href = 'https://fonts.googleapis.com';
-  const preconnect2 = document.createElement('link');
-  preconnect2.rel = 'preconnect';
-  preconnect2.href = 'https://fonts.gstatic.com';
-  preconnect2.crossOrigin = 'anonymous';
-  const sheet = document.createElement('link');
-  sheet.rel = 'stylesheet';
-  sheet.href = 'https://fonts.googleapis.com/css2?family=Cause:wght@400;600;700&display=swap';
-  document.head.append(preconnect1, preconnect2, sheet);
+function formatDisplayUrl(url) {
+  if (!url) return '';
+  try {
+    const parsed = new URL(url);
+    return (parsed.host + parsed.pathname).replace(/^www\./, '').replace(/\/$/, '');
+  } catch {
+    return url;
+  }
 }
 
 function renderProjectIconMarkup(project, imgClass) {
@@ -784,21 +787,87 @@ function renderContacts() {
   const linkedin = safeUrl(profile.linkedin);
   const resumeHref = safeUrl('Shubhan_ML_Resume.pdf', { allowRelative: true });
 
-  let html = '<div class="view project-detail">';
-  html += '<div class="detail-header">';
+  const quickActions = [
+    email && { label: 'Email', href: email, icon: CONTACT_SVGS.mail, external: false },
+    github && { label: 'GitHub', href: github, icon: CONTACT_SVGS.github, external: true },
+    linkedin && { label: 'LinkedIn', href: linkedin, icon: CONTACT_SVGS.linkedin, external: true },
+    resumeHref && { label: 'Resume', href: resumeHref, icon: CONTACT_SVGS.resume, external: true }
+  ].filter(Boolean);
+
+  let html = '<div class="view contacts-view">';
+  html += '<div class="contacts-topbar">';
   html += '<button type="button" class="back-button" id="contacts-back" aria-label="Return home">←</button>';
-  html += '<div class="detail-icon detail-icon-light"><img src="assets/icons/contacts.webp" class="detail-icon-img" alt="Contacts"/></div>';
-  html += '<div class="detail-header-title">Contacts</div>';
+  html += '<span class="contacts-topbar-label">Contacts</span>';
   html += '</div>';
-  html += '<div class="detail-content">';
-  html += `<h1 class="detail-title">${escapeHtml(profile.name)}</h1>`;
-  html += `<p class="detail-description">${escapeHtml(profile.tagline)}</p>`;
-  html += '<div class="contact-buttons">';
-  if (email) html += `<a href="${escapeHtml(email)}" class="action-btn contact-btn contact-btn-email">📧 Email</a>`;
-  if (github) html += `<a href="${escapeHtml(github)}" target="_blank" rel="noopener noreferrer" class="action-btn contact-btn contact-btn-github">🐙 GitHub</a>`;
-  if (linkedin) html += `<a href="${escapeHtml(linkedin)}" target="_blank" rel="noopener noreferrer" class="action-btn contact-btn contact-btn-linkedin">💼 LinkedIn</a>`;
-  if (resumeHref) html += `<a href="${escapeHtml(resumeHref)}" target="_blank" rel="noopener noreferrer" class="action-btn contact-btn contact-btn-resume">📄 Resume</a>`;
+
+  html += '<div class="contacts-scroll">';
+  html += '<div class="contacts-hero">';
+  html += `<div class="contacts-avatar" aria-hidden="true">${CONTACT_SVGS.avatar}</div>`;
+  html += `<h1 class="contacts-name">${escapeHtml(profile.name)}</h1>`;
+  html += `<p class="contacts-subtitle">${escapeHtml(profile.tagline)}</p>`;
   html += '</div>';
+
+  html += '<div class="contacts-actions">';
+  quickActions.forEach(action => {
+    const extAttrs = action.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+    html += `<a href="${escapeHtml(action.href)}"${extAttrs} class="contacts-action-tile">`;
+    html += `<span class="contacts-action-icon">${action.icon}</span>`;
+    html += `<span class="contacts-action-label">${escapeHtml(action.label)}</span>`;
+    html += '</a>';
+  });
+  html += '</div>';
+
+  html += '<div class="ios-card">';
+  if (email) {
+    html += '<div class="ios-row ios-row-split">';
+    html += `<a href="${escapeHtml(email)}" class="ios-row-main">`;
+    html += '<span class="ios-row-label">email</span>';
+    html += `<span class="ios-row-value ios-row-link">${escapeHtml(profile.email)}</span>`;
+    html += '</a>';
+    html += `<button type="button" class="ios-copy-btn" id="copy-email-btn" aria-label="Copy email address">${CONTACT_SVGS.copy}</button>`;
+    html += '</div>';
+  }
+  if (github) {
+    html += `<a href="${escapeHtml(github)}" target="_blank" rel="noopener noreferrer" class="ios-row ios-row-interactive">`;
+    html += '<span class="ios-row-main">';
+    html += '<span class="ios-row-label">github</span>';
+    html += `<span class="ios-row-value">${escapeHtml(formatDisplayUrl(github))}</span>`;
+    html += '</span>';
+    html += `<span class="ios-row-chevron">${CONTACT_SVGS.external}</span>`;
+    html += '</a>';
+  }
+  if (linkedin) {
+    html += `<a href="${escapeHtml(linkedin)}" target="_blank" rel="noopener noreferrer" class="ios-row ios-row-interactive">`;
+    html += '<span class="ios-row-main">';
+    html += '<span class="ios-row-label">linkedin</span>';
+    html += `<span class="ios-row-value">${escapeHtml(formatDisplayUrl(linkedin))}</span>`;
+    html += '</span>';
+    html += `<span class="ios-row-chevron">${CONTACT_SVGS.external}</span>`;
+    html += '</a>';
+  }
+  if (resumeHref) {
+    html += `<a href="${escapeHtml(resumeHref)}" target="_blank" rel="noopener noreferrer" class="ios-row ios-row-interactive">`;
+    html += '<span class="ios-row-main">';
+    html += '<span class="ios-row-label">resume</span>';
+    html += '<span class="ios-row-value">Shubhan_ML_Resume.pdf</span>';
+    html += '</span>';
+    html += `<span class="ios-row-chevron">${CONTACT_SVGS.external}</span>`;
+    html += '</a>';
+  }
+  html += '</div>';
+
+  html += '<div class="ios-card">';
+  html += '<div class="ios-row"><span class="ios-row-main">';
+  html += '<span class="ios-row-label">school</span>';
+  html += '<span class="ios-row-value">University of Illinois Urbana-Champaign</span>';
+  html += '</span></div>';
+  html += '<div class="ios-row"><span class="ios-row-main">';
+  html += '<span class="ios-row-label">role</span>';
+  html += '<span class="ios-row-value">ML / Java Intern, Kencor Health</span>';
+  html += '</span></div>';
+  html += '</div>';
+
+  html += '<span class="sr-only" id="copy-status" role="status" aria-live="polite"></span>';
   html += '</div></div>';
 
   screenContent.innerHTML = html;
@@ -807,6 +876,28 @@ function renderContacts() {
   if (backBtn) {
     backBtn.addEventListener('click', () => navigateTo(STATES.HOME));
   }
+
+  const copyBtn = document.getElementById('copy-email-btn');
+  const copyStatus = document.getElementById('copy-status');
+  if (copyBtn && profile.email) {
+    let resetTimer = null;
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(profile.email);
+        copyBtn.innerHTML = CONTACT_SVGS.check;
+        copyBtn.classList.add('copied');
+        if (copyStatus) copyStatus.textContent = 'Email copied to clipboard';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          copyBtn.innerHTML = CONTACT_SVGS.copy;
+          copyBtn.classList.remove('copied');
+          if (copyStatus) copyStatus.textContent = '';
+        }, 1800);
+      } catch {
+        if (copyStatus) copyStatus.textContent = 'Could not copy email';
+      }
+    });
+  }
 }
 
 // Render notes
@@ -814,21 +905,44 @@ function renderNotes() {
   const screenContent = getScreenContent();
   if (!screenContent) return;
 
-  loadNotesFont();
+  let html = '<div class="view notes-view">';
+  html += '<div class="notes-topbar">';
+  html += '<button type="button" class="notes-back-btn" id="notes-back" aria-label="Return home">';
+  html += '<span aria-hidden="true">‹</span><span>Home</span>';
+  html += '</button>';
+  html += '<span class="notes-topbar-label">Notes</span>';
+  html += '</div>';
 
-  let html = '<div class="view project-detail">';
-  html += '<div class="detail-header">';
-  html += '<button type="button" class="back-button" id="notes-back" aria-label="Return home">←</button>';
-  html += '<div class="detail-icon detail-icon-light"><img src="assets/icons/notes.svg" class="detail-icon-img" alt="Notes"/></div>';
-  html += '<h1 class="detail-header-title">Notes</h1>';
-  html += '</div>';
-  html += '<div class="detail-content">';
+  html += '<div class="notes-scroll">';
+  html += '<p class="notes-meta">Pinned · About Me</p>';
+  html += '<h1 class="notes-title">Hey, I\'m Shubhan</h1>';
   html += '<div class="notes-body">';
-  html += '<p>Hi! I\'m Shubhan, a Statistics &amp; Computer Science student at the University of Illinois, and currently a Machine Learning / Java Engineering Intern for Kencor Health.</p>';
-  html += '<p>I\'m interested in machine learning and software, but I also enjoy graphic design, listening to music, and more!</p>';
-  html += '<p>Feel free to check out my work above or any of the other folders. Each folder represents a category of projects I\'ve worked on. I also have other apps that are more about me, so have fun exploring those! You will see things about my marketing work for ACM at UIUC, the music I listen to, the places I visit, and more!</p>';
+  html += '<p>I\'m a Statistics &amp; Computer Science student at the University of Illinois, focused on machine learning and software engineering.</p>';
+
+  html += '<div class="notes-section">';
+  html += '<h2 class="notes-section-label">Currently</h2>';
+  html += '<ul class="notes-checklist">';
+  html += '<li><span class="notes-bullet" aria-hidden="true"></span><span>B.S. Stats &amp; CS at UIUC<span class="notes-sub">Minors in Data Science &amp; Informatics</span></span></li>';
+  html += '<li><span class="notes-bullet" aria-hidden="true"></span><span>ML / Java Engineering Intern<span class="notes-sub">Kencor Health</span></span></li>';
+  html += '<li><span class="notes-bullet" aria-hidden="true"></span><span>Marketing<span class="notes-sub">ACM at UIUC</span></span></li>';
+  html += '</ul>';
   html += '</div>';
-  html += '</div></div>';
+
+  html += '<div class="notes-section">';
+  html += '<h2 class="notes-section-label">Interests</h2>';
+  html += '<div class="notes-pills">';
+  ['Machine Learning', 'Software', 'Graphic Design', 'Music', 'Travel'].forEach(item => {
+    html += `<span class="notes-pill">${escapeHtml(item)}</span>`;
+  });
+  html += '</div>';
+  html += '</div>';
+
+  html += '<p class="notes-closing">Browse the folders on the home screen for my projects, or tap the other apps to see my design work, music, and places I\'ve visited.</p>';
+  html += '</div>';
+  html += '</div>';
+
+  html += '<div class="notes-footer" aria-hidden="true">1 Note</div>';
+  html += '</div>';
 
   screenContent.innerHTML = html;
 

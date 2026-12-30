@@ -28,7 +28,6 @@
 
   /* Typography */
   --font-ui: 'InterVariable', 'Inter', system-ui, sans-serif;
-  --font-notes: 'Cause', cursive;
 
   /* UI offset */
   --ui-offset: 0px;
@@ -781,16 +780,6 @@ button:focus-visible,
   color: rgba(255, 255, 255, 0.9);
 }
 
-.notes-body {
-  font-family: var(--font-notes);
-  font-size: max(14px, calc(18px * var(--phone-scale)));
-  line-height: 1.8;
-  color: rgba(255, 255, 255, 0.9);
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-}
-
 .detail-title {
   font-size: var(--detail-title-size);
   font-weight: 700;
@@ -856,33 +845,411 @@ button:focus-visible,
   color: white;
 }
 
-/* Contacts buttons - stacked full-width links (all >= 5.5:1 contrast with white text) */
-.contact-buttons {
+/* Contacts View - iOS dark-mode contact card */
+.contacts-view {
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(142, 142, 147, 0.22), transparent 48%),
+    #000000;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 30px;
-}
-
-.contact-btn {
-  flex: none;
   color: white;
 }
 
-.contact-btn-email {
-  background: #b91c1c;
+.contacts-topbar {
+  padding: calc(56px * var(--phone-scale)) calc(18px * var(--phone-scale)) calc(8px * var(--phone-scale));
+  display: flex;
+  align-items: center;
+  gap: calc(10px * var(--phone-scale));
+  flex-shrink: 0;
 }
 
-.contact-btn-github {
-  background: #24292e;
+.contacts-topbar-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: max(11px, calc(13px * var(--phone-scale)));
+  font-weight: 500;
 }
 
-.contact-btn-linkedin {
-  background: #0a66c2;
+.contacts-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: calc(6px * var(--phone-scale)) calc(16px * var(--phone-scale)) calc(34px * var(--phone-scale));
+  display: flex;
+  flex-direction: column;
+  gap: calc(16px * var(--phone-scale));
+  scrollbar-width: none;
 }
 
-.contact-btn-resume {
-  background: #047857;
+.contacts-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.contacts-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: calc(6px * var(--phone-scale));
+  padding-top: calc(4px * var(--phone-scale));
+}
+
+.contacts-avatar {
+  width: calc(74px * var(--phone-scale));
+  height: calc(74px * var(--phone-scale));
+  min-width: 52px;
+  min-height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #8e8e93 0%, #48484a 100%);
+  color: rgba(255, 255, 255, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 calc(8px * var(--phone-scale)) calc(22px * var(--phone-scale)) rgba(0, 0, 0, 0.45);
+  margin-bottom: calc(4px * var(--phone-scale));
+}
+
+.contacts-avatar svg {
+  width: 58%;
+  height: 58%;
+}
+
+.contacts-name {
+  font-size: max(18px, calc(24px * var(--phone-scale)));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: white;
+}
+
+.contacts-subtitle {
+  font-size: max(11px, calc(12.5px * var(--phone-scale)));
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.66);
+  max-width: calc(280px * var(--phone-scale));
+}
+
+.contacts-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(8px * var(--phone-scale));
+}
+
+.contacts-action-tile {
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: calc(12px * var(--phone-scale));
+  padding: calc(10px * var(--phone-scale)) calc(4px * var(--phone-scale));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5px * var(--phone-scale));
+  color: #60a5fa;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.contacts-action-tile:hover {
+  background: #2c2c2e;
+  transform: translateY(-1px);
+}
+
+.contacts-action-tile:active {
+  transform: scale(0.97);
+}
+
+.contacts-action-icon {
+  width: max(16px, calc(19px * var(--phone-scale)));
+  height: max(16px, calc(19px * var(--phone-scale)));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contacts-action-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.contacts-action-label {
+  font-size: max(9px, calc(10.5px * var(--phone-scale)));
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.ios-card {
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: calc(14px * var(--phone-scale));
+  overflow: hidden;
+}
+
+.ios-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(10px * var(--phone-scale));
+  padding: calc(11px * var(--phone-scale)) calc(14px * var(--phone-scale));
+  text-decoration: none;
+  color: white;
+  position: relative;
+}
+
+.ios-row + .ios-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(14px * var(--phone-scale));
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ios-row-interactive {
+  transition: background 0.15s ease;
+}
+
+.ios-row-interactive:hover {
+  background: #2c2c2e;
+}
+
+.ios-row-split {
+  padding-right: calc(10px * var(--phone-scale));
+}
+
+.ios-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+.ios-row-label {
+  font-size: max(10px, calc(11px * var(--phone-scale)));
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: lowercase;
+}
+
+.ios-row-value {
+  font-size: max(11px, calc(13px * var(--phone-scale)));
+  color: rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ios-row-link {
+  color: #60a5fa;
+}
+
+.ios-row-chevron {
+  width: calc(14px * var(--phone-scale));
+  height: calc(14px * var(--phone-scale));
+  color: rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ios-row-chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ios-copy-btn {
+  width: max(28px, calc(30px * var(--phone-scale)));
+  height: max(28px, calc(30px * var(--phone-scale)));
+  border-radius: calc(8px * var(--phone-scale));
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ios-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+}
+
+.ios-copy-btn.copied {
+  background: rgba(52, 211, 153, 0.18);
+  color: #34d399;
+}
+
+.ios-copy-btn svg {
+  width: 58%;
+  height: 58%;
+}
+
+/* Notes View - Apple Notes dark mode (#1c1c1e + #ffd60a accents) */
+.notes-view {
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  background: #1c1c1e;
+  display: flex;
+  flex-direction: column;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.notes-topbar {
+  padding: calc(56px * var(--phone-scale)) calc(18px * var(--phone-scale)) calc(10px * var(--phone-scale));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.notes-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #ffd60a;
+  font-size: max(13px, calc(15px * var(--phone-scale)));
+  font-weight: 500;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 6px;
+  transition: opacity 0.15s ease;
+}
+
+.notes-back-btn span:first-child {
+  font-size: max(18px, calc(22px * var(--phone-scale)));
+  line-height: 1;
+  margin-top: -1px;
+}
+
+.notes-back-btn:hover {
+  opacity: 0.78;
+}
+
+.notes-topbar-label {
+  font-size: max(11px, calc(13px * var(--phone-scale)));
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.notes-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: calc(18px * var(--phone-scale)) calc(20px * var(--phone-scale)) calc(28px * var(--phone-scale));
+  scrollbar-width: none;
+}
+
+.notes-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.notes-meta {
+  font-size: max(10px, calc(11.5px * var(--phone-scale)));
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+  margin-bottom: calc(16px * var(--phone-scale));
+}
+
+.notes-title {
+  font-size: max(19px, calc(25px * var(--phone-scale)));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: white;
+  margin-bottom: calc(14px * var(--phone-scale));
+}
+
+.notes-body {
+  font-family: var(--font-ui);
+  font-size: max(12px, calc(14.5px * var(--phone-scale)));
+  line-height: 1.58;
+  color: rgba(255, 255, 255, 0.84);
+  display: flex;
+  flex-direction: column;
+  gap: calc(18px * var(--phone-scale));
+}
+
+.notes-section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(9px * var(--phone-scale));
+}
+
+.notes-section-label {
+  font-size: max(10px, calc(11px * var(--phone-scale)));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffd60a;
+}
+
+.notes-checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10px * var(--phone-scale));
+}
+
+.notes-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(10px * var(--phone-scale));
+  line-height: 1.4;
+}
+
+.notes-bullet {
+  width: calc(15px * var(--phone-scale));
+  height: calc(15px * var(--phone-scale));
+  min-width: 13px;
+  min-height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #ffd60a;
+  margin-top: 2px;
+  flex-shrink: 0;
+  background: rgba(255, 214, 10, 0.12);
+}
+
+.notes-sub {
+  display: block;
+  font-size: max(10.5px, calc(12.5px * var(--phone-scale)));
+  color: rgba(255, 255, 255, 0.52);
+  margin-top: 1px;
+}
+
+.notes-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6px * var(--phone-scale));
+}
+
+.notes-pill {
+  padding: calc(4px * var(--phone-scale)) calc(9px * var(--phone-scale));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: max(10px, calc(12px * var(--phone-scale)));
+  font-weight: 500;
+}
+
+.notes-closing {
+  padding-top: calc(12px * var(--phone-scale));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.notes-footer {
+  padding: calc(10px * var(--phone-scale)) calc(18px * var(--phone-scale)) calc(22px * var(--phone-scale));
+  text-align: center;
+  font-size: max(10px, calc(11.5px * var(--phone-scale)));
+  color: rgba(255, 255, 255, 0.42);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: #18181a;
+  flex-shrink: 0;
 }
 
 /* Video View */
